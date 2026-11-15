@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RuleLoop 环境声试听</title>
+  <style>
+    :root{color-scheme:light dark;--page:#f3f4f6;--surface:#fff;--text:#0d1014;--muted:#59616e;--line:#dfe2e8;--signal:#b93a00}
+    @media(prefers-color-scheme:dark){:root{--page:#0a0b0e;--surface:#14161b;--text:#f1f2f4;--muted:#9aa1ad;--line:#272b33;--signal:#ff8a45}}
+    *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:760px;margin:auto;padding:clamp(24px,5vw,68px) clamp(16px,5vw,40px)}
+    h1{font-size:clamp(27px,5vw,42px);letter-spacing:-.03em;margin:0}h2{font-size:16px;margin:0 0 12px}
+    header p{color:var(--muted);margin:8px 0 24px}section{padding:24px 0;border-top:1px solid var(--line)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,153px),1fr));gap:8px}
+    button{font:inherit;color:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);padding:11px 13px;min-height:48px;border-radius:6px;cursor:pointer}
+    button[aria-pressed="true"]{color:var(--signal);border-color:var(--signal);font-weight:650}
+    button:focus-visible,audio:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+    .player{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+    #selected{margin:0 0 8px}audio{display:block;width:100%}
+    @media(max-width:440px){section{padding:16px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>环境声试听</h1><p>选择一段声音试听。每段 24 秒循环，由本地合成。</p></header>
+  <section aria-labelledby="rain"><h2 id="rain">雨声</h2><div class="grid">
+    <button type="button" aria-pressed="false" data-track="light-rain">细雨</button>
+    <button type="button" aria-pressed="false" data-track="rain-on-glass">窗上雨</button>
+    <button type="button" aria-pressed="false" data-track="rain-from-eaves">屋檐雨</button>
+    <button type="button" aria-pressed="false" data-track="woodland-rain">林间雨</button>
+    <button type="button" aria-pressed="false" data-track="rain-on-roof">屋顶雨</button>
+    <button type="button" aria-pressed="false" data-track="rain-on-umbrella">雨伞</button>
+    <button type="button" aria-pressed="false" data-track="rain-on-asphalt">柏油路</button>
+    <button type="button" aria-pressed="false" data-track="night-rain">夜雨</button>
+    <button type="button" aria-pressed="false" data-track="passing-shower">阵雨</button>
+    <button type="button" aria-pressed="false" data-track="distant-thunder">远雷雨</button>
+  </div></section>
+  <section aria-labelledby="ocean"><h2 id="ocean">大海</h2><div class="grid"><button type="button" aria-pressed="false" data-track="ocean">海浪</button></div></section>
+  <section aria-labelledby="noise"><h2 id="noise">白噪音</h2><div class="grid"><button type="button" aria-pressed="false" data-track="white-noise">白噪音</button></div></section>
+  <div class="player"><p id="selected" role="status">尚未选择环境声</p><audio controls loop preload="none" aria-label="环境声播放器"></audio></div>
+</main>
+<script>
+  const player = document.querySelector("audio");
+  const selected = document.querySelector("#selected");
+  const tracks = [...document.querySelectorAll("[data-track]")];
+  player.volume = .45;
+  for (const track of tracks) {
+    track.addEventListener("click", async () => {
+      for (const other of tracks) other.setAttribute("aria-pressed", String(other === track));
+      const url = new URL("./audio/" + track.dataset.track + ".mp3", location.href).href;
+      if (player.src !== url) player.src = url;
+      selected.textContent = track.textContent;
+      try {
+        await player.play();
+      } catch (error) {
+        if (player.src === url && error.name !== "AbortError") selected.textContent = track.textContent + " · 请点击播放重试";
+      }
+    });
+  }
+</script>
+</body>
+</html>

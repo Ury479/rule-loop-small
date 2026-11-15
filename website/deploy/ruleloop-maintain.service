@@ -1,0 +1,6 @@
+[Unit]
+Description=Remove expired RuleLoop rate-limit and waitlist records
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ruleloop-site/current/deploy/operate.sh maintain

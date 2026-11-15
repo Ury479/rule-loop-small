@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up RuleLoop waitlist and enforce retention
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ruleloop-site/current/deploy/operate.sh backup

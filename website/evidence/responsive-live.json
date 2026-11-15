@@ -1,0 +1,92 @@
+[
+  {
+    "route": "home",
+    "width": 390,
+    "brokenImages": 0,
+    "h1": "Better decisions.One loopat a time.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "home",
+    "width": 768,
+    "brokenImages": 0,
+    "h1": "Better decisions.One loopat a time.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "home",
+    "width": 1440,
+    "brokenImages": 0,
+    "h1": "Better decisions.One loopat a time.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "pricing",
+    "width": 390,
+    "brokenImages": 0,
+    "h1": "Simple plans.Honest limits.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "pricing",
+    "width": 768,
+    "brokenImages": 0,
+    "h1": "Simple plans.Honest limits.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "pricing",
+    "width": 1440,
+    "brokenImages": 0,
+    "h1": "Simple plans.Honest limits.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "waitlist",
+    "width": 390,
+    "brokenImages": 0,
+    "h1": "A little moreintention.A good start.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "waitlist",
+    "width": 768,
+    "brokenImages": 0,
+    "h1": "A little moreintention.A good start.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "waitlist",
+    "width": 1440,
+    "brokenImages": 0,
+    "h1": "A little moreintention.A good start.",
+    "ogImage": "https://156.225.21.135/opengraph-image.png",
+    "robots": "noindex, nofollow",
+    "scroll": 1440,
+    "viewport": 1440
+  }
+]

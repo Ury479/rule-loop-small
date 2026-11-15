@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew RuleLoop IP TLS certificate
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ruleloop-site/current/deploy/operate.sh renew

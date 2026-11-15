@@ -1,0 +1,10 @@
+import {cpSync,existsSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {spawn} from 'node:child_process';
+if(existsSync('.env.local'))process.loadEnvFile('.env.local');
+if(!existsSync('.next/standalone/server.js'))throw new Error('Run npm run build first');
+cpSync('public','.next/standalone/public',{recursive:true});
+cpSync('.next/static','.next/standalone/.next/static',{recursive:true});
+const child=spawn(process.execPath,['.next/standalone/server.js'],{stdio:'inherit',env:{...process.env,HOSTNAME:'127.0.0.1',PORT:process.env.PORT||'4179',DATABASE_PATH:resolve(process.env.DATABASE_PATH||'./data/waitlist.sqlite')}});
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));
+child.on('exit',code=>{process.exitCode=code||0;});

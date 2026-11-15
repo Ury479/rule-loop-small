@@ -1,0 +1,16 @@
+
+PostgreSQL stand-alone backend 17.9 (Homebrew)
+backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> backend> 2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|current_event_page_namespace|rejected_23503|Unsupported internal reference
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|canonical_event_namespace|accepted
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|foreign_account_event|rejected_23503|Referenced record does not belong to account
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|missing_event|rejected_23503|Referenced record does not belong to account
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|existing_boundary_namespace|accepted
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] WARNING:  RL_AUDIT|existing_task_namespace|accepted
+2026-10-31 18:39:43.736 +07 [93505] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+2026-10-31 18:39:43.736 +07 [93505] LOG:  checkpoint starting: shutdown immediate
+2026-10-31 18:39:43.738 +07 [93505] LOG:  checkpoint complete: wrote 86 buffers (0.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.002 s; sync files=0, longest=0.000 s, average=0.000 s; distance=260 kB, estimate=260 kB; lsn=0/1559C08, redo lsn=0/1559C08

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuleLoop 配色评审 · 2026-11</title>
+<style>
+/* ============================================================
+   1. 令牌。变量名沿用 palette.css 的 --rl-ui-*，新增 signal 与状态色块。
+   ============================================================ */
+
+/* 候选方案共用的中性灰阶与状态色块：三案只换信号色 */
+.rl[data-mode="light"] {
+  --rl-ui-page: #F3F4F6;
+  --rl-ui-surface: #FFFFFF;
+  --rl-ui-subtle: #E9EBEF;
+  --rl-ui-text: #0D1014;
+  --rl-ui-text-muted: #59616E;
+  --rl-ui-divider: #DFE2E8;
+  --rl-ui-control-border: #858D9A;
+  --rl-ui-action: #0D1014;
+  --rl-ui-action-hover: #2B303A;
+  --rl-ui-on-action: #FFFFFF;
+  --rl-ui-focus: #0D1014;
+  --rl-ui-disabled-surface: #E4E6EA;
+  --rl-ui-disabled-text: #7A828E;
+  --rl-ui-info-fill: #CFE2FF;    --rl-ui-info-text: #0F4699;
+  --rl-ui-warning-fill: #FFE894; --rl-ui-warning-text: #654600;
+  --rl-ui-success-fill: #BFEFDB; --rl-ui-success-text: #085A41;
+  --rl-ui-danger-fill: #FFD0D6;  --rl-ui-danger-text: #9C1229;
+  --rl-ui-heat-past: #B9BEC8;
+  --rl-ui-shadow: 0 1px 2px rgb(13 16 20 / .05), 0 10px 28px -18px rgb(13 16 20 / .22);
+  --rl-ui-color-scheme: light;
+}
+.rl[data-mode="dark"] {
+  --rl-ui-page: #0A0B0E;
+  --rl-ui-surface: #14161B;
+  --rl-ui-subtle: #1E2128;
+  --rl-ui-text: #F1F2F4;
+  --rl-ui-text-muted: #9AA1AD;
+  --rl-ui-divider: #272B33;
+  --rl-ui-control-border: #6F7785;
+  --rl-ui-action: #F1F2F4;
+  --rl-ui-action-hover: #FFFFFF;
+  --rl-ui-on-action: #0A0B0E;
+  --rl-ui-focus: #F1F2F4;
+  --rl-ui-disabled-surface: #1C1F25;
+  --rl-ui-disabled-text: #6B7280;
+  --rl-ui-info-fill: #152E57;    --rl-ui-info-text: #A6CAFF;
+  --rl-ui-warning-fill: #44350A; --rl-ui-warning-text: #FFD966;
+  --rl-ui-success-fill: #0D3B2D; --rl-ui-success-text: #74E3B9;
+  --rl-ui-danger-fill: #541A25;  --rl-ui-danger-text: #FFA3B0;
+  --rl-ui-heat-past: #4A505C;
+  --rl-ui-shadow: none;
+  --rl-ui-color-scheme: dark;
+}
+
+/* A · 炽橙：倒计时像辉光管读数 */
+.rl[data-scheme="ember"][data-mode="light"] {
+  --rl-ui-signal: #FF5A00; --rl-ui-signal-display: #E04A00; --rl-ui-signal-ink: #B93A00;
+  --rl-ui-on-signal: #0D1014; --rl-ui-signal-soft: #FFE6D6;
+}
+.rl[data-scheme="ember"][data-mode="dark"] {
+  --rl-ui-signal: #FF7A2B; --rl-ui-signal-display: #FF7A2B; --rl-ui-signal-ink: #FF8A45;
+  --rl-ui-on-signal: #0A0B0E; --rl-ui-signal-soft: #3A1D0C;
+}
+/* C · 电紫：最接近 Linear 的冷调精密感 */
+.rl[data-scheme="iris"][data-mode="light"] {
+  --rl-ui-signal: #5746F5; --rl-ui-signal-display: #5746F5; --rl-ui-signal-ink: #4A3AE0;
+  --rl-ui-on-signal: #FFFFFF; --rl-ui-signal-soft: #E7E4FF;
+}
+.rl[data-scheme="iris"][data-mode="dark"] {
+  --rl-ui-signal: #8E7DFF; --rl-ui-signal-display: #9B8CFF; --rl-ui-signal-ink: #A193FF;
+  --rl-ui-on-signal: #0A0B0E; --rl-ui-signal-soft: #221D4A;
+}
+/* D · 品红：比橙更冷、比紫更热 */
+.rl[data-scheme="rose"][data-mode="light"] {
+  --rl-ui-signal: #D4147A; --rl-ui-signal-display: #D4147A; --rl-ui-signal-ink: #B80F68;
+  --rl-ui-on-signal: #FFFFFF; --rl-ui-signal-soft: #FFE0EF;
+}
+.rl[data-scheme="rose"][data-mode="dark"] {
+  --rl-ui-signal: #FF5FA8; --rl-ui-signal-display: #FF5FA8; --rl-ui-signal-ink: #FF7AB6;
+  --rl-ui-on-signal: #0A0B0E; --rl-ui-signal-soft: #3D1029;
+}
+/* E · 青蓝：仪表盘式的冷光读数 */
+.rl[data-scheme="cyan"][data-mode="light"] {
+  --rl-ui-signal: #0086A8; --rl-ui-signal-display: #0086A8; --rl-ui-signal-ink: #006F8C;
+  --rl-ui-on-signal: #FFFFFF; --rl-ui-signal-soft: #D5F3FA;
+}
+.rl[data-scheme="cyan"][data-mode="dark"] {
+  --rl-ui-signal: #2CD4F2; --rl-ui-signal-display: #2CD4F2; --rl-ui-signal-ink: #5ADFF6;
+  --rl-ui-on-signal: #0A0B0E; --rl-ui-signal-soft: #0A303A;
+}
+/* F · 翠绿：绿色只做字色，不垫底 */
+.rl[data-scheme="jade"][data-mode="light"] {
+  --rl-ui-signal: #0A8F5B; --rl-ui-signal-display: #0A8F5B; --rl-ui-signal-ink: #08754A;
+  --rl-ui-on-signal: #FFFFFF; --rl-ui-signal-soft: #D3F5E6;
+}
+.rl[data-scheme="jade"][data-mode="dark"] {
+  --rl-ui-signal: #2EE59D; --rl-ui-signal-display: #2EE59D; --rl-ui-signal-ink: #55EBB0;
+  --rl-ui-on-signal: #0A0B0E; --rl-ui-signal-soft: #0B3325;
+}
+
+/* 现状基线：石白 / 靛夜，取自 design-system/skills/ruleloop-ui-palette/assets/palette.css */
+.rl[data-scheme="base"][data-mode="light"] {
+  --rl-ui-page: #FCF7F1; --rl-ui-surface: #FFFDF9; --rl-ui-subtle: #EEE8E1;
+  --rl-ui-text: #211A16; --rl-ui-text-muted: #695C52; --rl-ui-divider: #D9CFC4;
+  --rl-ui-control-border: #827367; --rl-ui-action: #211A16; --rl-ui-action-hover: #100D0B;
+  --rl-ui-on-action: #FFFDF9; --rl-ui-focus: #211A16;
+  --rl-ui-disabled-surface: #E5DDD4; --rl-ui-disabled-text: #74685E;
+  --rl-ui-info-fill: #E8E9E9; --rl-ui-info-text: #3C5776;
+  --rl-ui-warning-fill: #F0E7DF; --rl-ui-warning-text: #854624;
+  --rl-ui-success-fill: #E7EAE3; --rl-ui-success-text: #355C44;
+  --rl-ui-danger-fill: #F4E4E0; --rl-ui-danger-text: #A03026;
+  --rl-ui-signal: #A95A33; --rl-ui-signal-display: #211A16; --rl-ui-signal-ink: #695C52;
+  --rl-ui-on-signal: #FFFDF9; --rl-ui-signal-soft: #EEE8E1;
+  --rl-ui-heat-past: #B9AEA3;
+  --rl-ui-shadow: 0 10px 28px -22px rgb(33 26 22 / .22);
+}
+.rl[data-scheme="base"][data-mode="dark"] {
+  --rl-ui-page: #181D2B; --rl-ui-surface: #202737; --rl-ui-subtle: #2B3344;
+  --rl-ui-text: #FCF7F1; --rl-ui-text-muted: #C5BDB4; --rl-ui-divider: #424B5D;
+  --rl-ui-control-border: #9A9EA8; --rl-ui-action: #FCF7F1; --rl-ui-action-hover: #FFFFFF;
+  --rl-ui-on-action: #181D2B; --rl-ui-focus: #FCF7F1;
+  --rl-ui-disabled-surface: #323A49; --rl-ui-disabled-text: #A49F9B;
+  --rl-ui-info-fill: #313A4B; --rl-ui-info-text: #AEC6DF;
+  --rl-ui-warning-fill: #383841; --rl-ui-warning-text: #E6B58D;
+  --rl-ui-success-fill: #313B46; --rl-ui-success-text: #AFD0B6;
+  --rl-ui-danger-fill: #393744; --rl-ui-danger-text: #F3ADA0;
+  --rl-ui-signal: #D99B73; --rl-ui-signal-display: #FCF7F1; --rl-ui-signal-ink: #C5BDB4;
+  --rl-ui-on-signal: #181D2B; --rl-ui-signal-soft: #2B3344;
+  --rl-ui-heat-past: #5C6577;
+  --rl-ui-shadow: 0 10px 28px -22px rgb(0 0 0 / .48);
+}
+
+/* ============================================================
+   2. 评审页外壳
+   ============================================================ */
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; background: #1B1D22; color: #E8EAEE;
+  font: 14px/1.5 "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.bar {
+  position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center;
+  padding: 10px 20px; background: #111318; border-bottom: 1px solid #2A2D35;
+}
+.bar h1 { margin: 0 8px 0 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.seg { display: inline-flex; align-items: center; gap: 8px; }
+.seg > span { font-size: 12px; color: #9AA1AD; }
+.seg div { display: inline-flex; padding: 2px; border-radius: 9px; background: #23262E; }
+.seg button {
+  appearance: none; border: 0; background: none; color: #C3C8D1; font: inherit; font-size: 13px;
+  padding: 5px 11px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.seg button[aria-pressed="true"] { background: #E8EAEE; color: #111318; font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.seg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.wrap { padding: 20px; max-width: 1560px; margin: 0 auto; }
+.stage { display: grid; gap: 16px; }
+.stage[data-view="side"] { grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); align-items: start; }
+/* 并排视图只保留信号色出现的区域，并缩小到一屏内能同时比较全部候选 */
+.stage[data-view="side"] .rl { zoom: .68; }
+.stage[data-view="side"] .rl main > .cols ~ *, .stage[data-view="side"] .rl .tabbar { display: none; }
+.shot { margin: 0; min-width: 0; }
+.shot figcaption { font-size: 12px; color: #9AA1AD; margin: 0 0 6px 2px; }
+.shot .rl { border-radius: 14px; overflow: hidden; border: 1px solid #2A2D35; }
+.notes { margin-top: 28px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.notes section { background: #111318; border: 1px solid #2A2D35; border-radius: 14px; padding: 16px 18px; }
+.notes h2 { margin: 0 0 10px; font-size: 14px; }
+.notes p, .notes li { color: #B6BCC7; font-size: 13px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.sw div { font-size: 11px; color: #9AA1AD; }
+.sw b { display: block; height: 34px; border-radius: 7px; border: 1px solid #ffffff22; margin-bottom: 4px; }
+.sw code, table code { font: 11px ui-monospace, "SF Mono", Menlo, monospace; color: #E8EAEE; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+td, th { text-align: left; padding: 5px 6px; border-bottom: 1px solid #2A2D35; color: #B6BCC7; font-variant-numeric: tabular-nums; }
+th { color: #9AA1AD; font-weight: 500; }
+td.ok { color: #74E3B9; } td.no { color: #FFA3B0; }
+
+/* ============================================================
+   3. RuleLoop 界面样张（只用语义变量）
+   ============================================================ */
+.rl {
+  container-type: inline-size; color-scheme: var(--rl-ui-color-scheme);
+  background: var(--rl-ui-page); color: var(--rl-ui-text);
+  font-size: 14px; line-height: 1.5; letter-spacing: .008em;
+}
+.rl .mono { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.rl .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", ui-serif, serif; }
+.rl .app { display: grid; grid-template-columns: 92px minmax(0, 1fr); min-height: 860px; }
+.rl nav { background: var(--rl-ui-surface); border-right: 1px solid var(--rl-ui-divider); padding: 18px 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.rl .logo { display: grid; justify-items: center; gap: 2px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--rl-ui-divider); }
+.rl .logo svg { width: 30px; height: 30px; color: var(--rl-ui-signal); }
+.rl .logo b { font-size: 12px; }
+.rl nav a { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; font-size: 11.5px; color: var(--rl-ui-text-muted); text-decoration: none; }
+.rl nav a svg, .rl .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rl nav a[aria-current] { background: var(--rl-ui-subtle); color: var(--rl-ui-text); font-weight: 600; }
+.rl main { padding: 32px 40px 48px; display: grid; gap: 20px; align-content: start; max-width: 1180px; width: 100%; }
+.rl .eyebrow { font-size: 11px; letter-spacing: .16em; color: var(--rl-ui-text-muted); }
+.rl h2 { margin: 2px 0 4px; font-size: 30px; line-height: 1.25; font-weight: 600; }
+.rl h3 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.rl p { margin: 0; }
+.rl .muted { color: var(--rl-ui-text-muted); }
+.rl .small { font-size: 12.5px; }
+.rl .card { background: var(--rl-ui-surface); border: 1px solid var(--rl-ui-divider); border-radius: 14px; padding: 20px; box-shadow: var(--rl-ui-shadow); display: grid; gap: 14px; align-content: start; }
+.rl .cols { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; }
+.rl .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rl .spread { justify-content: space-between; }
+
+/* 信号色：只给倒计时、截止和金额数字 */
+.rl .sig { color: var(--rl-ui-signal-display); }
+.rl .sig-ink { color: var(--rl-ui-signal-ink); font-weight: 600; }
+.rl .hero { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.rl .count { display: flex; align-items: baseline; gap: 10px 22px; flex-wrap: wrap; margin-top: 8px; }
+.rl .count strong { font-size: 64px; line-height: 1; font-weight: 650; letter-spacing: -.02em; }
+.rl .count em { font-style: normal; font-size: 30px; font-weight: 600; }
+.rl .count span { font-size: 14px; color: var(--rl-ui-text-muted); margin-left: 4px; }
+.rl .life { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--rl-ui-subtle); position: relative; overflow: hidden; }
+.rl .life::before { content: ""; position: absolute; inset: 0 64% 0 0; background: var(--rl-ui-heat-past); }
+.rl .life::after { content: ""; position: absolute; top: 0; bottom: 0; left: 36%; width: 6px; background: var(--rl-ui-signal); }
+
+/* 按钮与输入：主按钮保持中性 */
+.rl .btn { appearance: none; font: inherit; font-size: 13.5px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.rl .btn.pri { background: var(--rl-ui-action); color: var(--rl-ui-on-action); }
+.rl .btn.pri:hover { background: var(--rl-ui-action-hover); }
+.rl .btn.sec { background: var(--rl-ui-surface); color: var(--rl-ui-text); border-color: var(--rl-ui-control-border); }
+.rl .btn.sec:hover { background: var(--rl-ui-subtle); }
+.rl .btn:disabled { background: var(--rl-ui-disabled-surface); color: var(--rl-ui-disabled-text); border-color: var(--rl-ui-divider); cursor: not-allowed; }
+.rl .btn:focus-visible, .rl input:focus-visible { outline: 2px solid var(--rl-ui-focus); outline-offset: 2px; }
+.rl .field { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rl-ui-control-border); background: var(--rl-ui-surface); }
+.rl .field input { border: 0; background: none; color: inherit; font: inherit; font-size: 22px; font-weight: 600; width: 100%; min-width: 0; outline-offset: 6px; }
+.rl .field input.sigv { color: var(--rl-ui-signal-display); }
+.rl .unit { font-size: 12px; padding: 3px 8px; border-radius: 7px; background: var(--rl-ui-subtle); color: var(--rl-ui-text-muted); white-space: nowrap; }
+
+/* 状态色块：底色 + 形状 + 文字 */
+.rl .st { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px; border-radius: 7px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rl .st svg { width: 12px; height: 12px; fill: currentColor; }
+.rl .st.info { background: var(--rl-ui-info-fill); color: var(--rl-ui-info-text); }
+.rl .st.warn { background: var(--rl-ui-warning-fill); color: var(--rl-ui-warning-text); }
+.rl .st.ok { background: var(--rl-ui-success-fill); color: var(--rl-ui-success-text); }
+.rl .st.bad { background: var(--rl-ui-danger-fill); color: var(--rl-ui-danger-text); }
+.rl .st.neu { background: var(--rl-ui-subtle); color: var(--rl-ui-text-muted); }
+.rl .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; font-size: 13px; }
+.rl .banner svg { width: 16px; height: 16px; fill: currentColor; flex: none; margin-top: 2px; }
+.rl .banner b { display: block; }
+.rl .banner.warn { background: var(--rl-ui-warning-fill); color: var(--rl-ui-warning-text); }
+.rl .banner.ok { background: var(--rl-ui-success-fill); color: var(--rl-ui-success-text); }
+.rl .banner.bad { background: var(--rl-ui-danger-fill); color: var(--rl-ui-danger-text); }
+
+.rl ul.list { list-style: none; margin: 0; padding: 0; }
+.rl ul.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--rl-ui-divider); }
+.rl ul.list li:first-child { border-top: 0; padding-top: 0; }
+.rl ul.list b { font-weight: 600; }
+.rl .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rl .res div { border: 1px solid var(--rl-ui-divider); border-radius: 10px; padding: 12px; background: var(--rl-ui-page); }
+.rl .res strong { display: block; font-size: 20px; margin-top: 2px; }
+.rl .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rl .steps i { height: 6px; border-radius: 99px; background: var(--rl-ui-subtle); }
+.rl .steps i.on { background: var(--rl-ui-text); }
+.rl .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.rl .loop div { display: grid; gap: 6px; justify-items: start; padding-top: 12px; border-top: 2px solid var(--rl-ui-divider); font-size: 12.5px; color: var(--rl-ui-text-muted); }
+.rl .loop div.cur { border-top-color: var(--rl-ui-text); color: var(--rl-ui-text); }
+.rl .heat { display: grid; grid-template-columns: repeat(52, 1fr); gap: 2px; }
+.rl .heat i { aspect-ratio: 1; border-radius: 2px; background: var(--rl-ui-subtle); }
+.rl .heat i.p { background: var(--rl-ui-heat-past); }
+.rl .heat i.c { background: var(--rl-ui-signal); outline: 2px solid var(--rl-ui-signal-soft); }
+.rl .legend { display: flex; gap: 14px; font-size: 12px; color: var(--rl-ui-text-muted); flex-wrap: wrap; }
+.rl .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.rl .tabbar { display: none; }
+
+@container (max-width: 760px) {
+  .rl .app { grid-template-columns: 1fr; min-height: 0; }
+  .rl nav { display: none; }
+  .rl main { padding: 22px 16px 20px; gap: 14px; }
+  .rl h2 { font-size: 24px; }
+  .rl .cols, .rl .hero { grid-template-columns: 1fr; }
+  .rl .card { padding: 16px; }
+  .rl .count strong { font-size: 46px; }
+  .rl .count em { font-size: 22px; }
+  .rl .loop { grid-template-columns: repeat(2, 1fr); }
+  .rl .heat { grid-template-columns: repeat(26, 1fr); }
+  .rl .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: sticky; bottom: 0; background: var(--rl-ui-surface); border-top: 1px solid var(--rl-ui-divider); padding: 6px 4px; }
+  .rl .tabbar a { display: grid; justify-items: center; gap: 1px; font-size: 10.5px; color: var(--rl-ui-text-muted); padding: 4px 0; border-radius: 8px; }
+  .rl .tabbar a[aria-current] { color: var(--rl-ui-text); font-weight: 600; background: var(--rl-ui-subtle); }
+}
+@media (prefers-reduced-motion: no-preference) { .rl .btn, .seg button { transition: background-color .16s ease-out, color .16s ease-out; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>RuleLoop 配色评审</h1>
+  <div class="seg" data-key="scheme"><span>方案</span><div>
+    <button data-v="base"><i style="background:#A95A33"></i>现状</button>
+    <button data-v="ember"><i style="background:#FF6A1A"></i>A 炽橙</button>
+    <button data-v="iris"><i style="background:#7A69FF"></i>C 电紫</button>
+    <button data-v="rose"><i style="background:#F03C92"></i>D 品红</button>
+    <button data-v="cyan"><i style="background:#17B5D6"></i>E 青蓝</button>
+    <button data-v="jade"><i style="background:#1CC07F"></i>F 翠绿</button>
+  </div></div>
+  <div class="seg" data-key="mode"><span>明暗</span><div>
+    <button data-v="system">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button>
+  </div></div>
+  <div class="seg" data-key="view"><span>视图</span><div>
+    <button data-v="desk">桌面单看</button><button data-v="side">并排对比（节选）</button>
+  </div></div>
+</div>
+
+<div class="wrap">
+  <div class="stage" id="stage"></div>
+
+  <div class="notes">
+    <section>
+      <h2>提问结论 → 设计规则</h2>
+      <ul>
+        <li><b>四个症结全中</b>（太素、米色发闷、层次糊、状态看不出）→ 底色改为冷调灰阶，页面、面板、次级底三级拉开。</li>
+        <li><b>「被推一把」+ Linear / Raycast</b> → 全局只有一种高饱和信号色，其余保持精密的黑白灰。</li>
+        <li><b>信号色只给倒计时和截止数字</b> → 时间、截止、金额读数上色；主按钮保持中性墨色。</li>
+        <li><b>状态用整块色块</b> → 待确认、风险、完成、高影响各有底色，并配形状图标和文字。</li>
+        <li><b>跟随系统</b> → 浅、深两套同等打磨，用同一组变量名。</li>
+        <li><b>色相要看对比</b> → 候选之间只换信号色，中性灰阶与状态色块完全相同。B 荧绿已否决并移除。</li>
+        <li><b>荧光笔底色块被否决</b> → 信号数字只改字色，任何方案都不在数字后垫亮色块。</li>
+        <li><b>评审结论（2026-11-12）</b> → 选定 A 炽橙，已接入 <code>design-system/skills/ruleloop-ui-palette/assets/palette.css</code>。其余候选保留作对照。</li>
+      </ul>
+    </section>
+    <section>
+      <h2 id="swTitle">色板</h2>
+      <div class="sw" id="sw"></div>
+    </section>
+    <section>
+      <h2>对比度（WCAG 2.x，实时计算）</h2>
+      <table id="cr"></table>
+      <p style="margin-top:10px">样张数据均为示例。字体使用本机回退字体，正式页面沿用应用内的本地字体。</p>
+    </section>
+  </div>
+</div>
+
+<template id="tpl">
+<div class="rl">
+  <div class="app">
+    <nav aria-label="主导航">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 8c-2.2 0-4 1.8-4 4s1.8 4 4 4c4 0 6-8 12-8 2.2 0 4 1.8 4 4s-1.8 4-4 4c-6 0-8-8-12-8z"/></svg><b class="serif">RuleLoop</b></div>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>换算</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>档案</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>规则</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>事件</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>复盘</a>
+    </nav>
+    <main>
+      <header>
+        <div class="eyebrow mono">ENTROPY · LIFESPAN</div>
+        <h2 class="serif">寿命倒计时</h2>
+        <p class="muted">以出生日期的 80 周年为规划参考，也可以查看未来一周的到期事项。</p>
+      </header>
+
+      <section class="card hero">
+        <div>
+          <p class="muted small">距离 80 周年还剩</p>
+          <div class="count mono">
+            <div><strong class="sig">18,432</strong><span>天</span></div>
+            <div><em class="sig">2,633</em><span>个整周</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn pri">继续上次 →</button>
+          <button class="btn sec">工作台</button>
+        </div>
+        <div class="life" role="img" aria-label="已过去 36%"></div>
+        <p class="muted small" style="grid-column:1/-1">今天是第 10,788 天，本周已过去 2 天。</p>
+      </section>
+
+      <div class="cols">
+        <section class="card">
+          <div class="row spread"><h3>接下来 7 天</h3><span class="muted small mono">11.11 – 11.17</span></div>
+          <ul class="list">
+            <li><div><b>提交课程报告</b><div class="small muted">截止 11 月 13 日 周五 · <span class="sig-ink mono">剩 2 天</span></div></div>
+              <span class="st info"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4"/></svg>待确认</span></li>
+            <li><div><b>GPT Pro 订阅 · 冷静期</b><div class="small muted">结束于今晚 · <span class="sig-ink mono">05:12:44</span></div></div>
+              <span class="st warn"><svg viewBox="0 0 12 12"><path d="M6 1 11.5 11H.5z"/></svg>冷静期</span></li>
+            <li><div><b>域名续费</b><div class="small muted">截止 11 月 10 日 · <span class="sig-ink mono">逾期 1 天</span></div></div>
+              <span class="st bad"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" transform="rotate(45 6 6)"/></svg>高影响</span></li>
+            <li><div><b>泰拳训练</b><div class="small muted">11 月 9 日 · 按规则执行</div></div>
+              <span class="st ok"><svg viewBox="0 0 12 12"><path d="M4.6 9.6 1.4 6.4l1.2-1.2 2 2 4.8-4.8 1.2 1.2z"/></svg>已验证</span></li>
+            <li><div><b>整理读书笔记</b><div class="small muted">11 月 8 日 · 不需要创建规则</div></div>
+              <span class="st neu">已存档</span></li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h3>金额换算</h3>
+          <label class="field"><span class="muted">¥</span><input class="mono sigv" value="800" aria-label="计划金额"><span class="unit">CNY 人民币</span></label>
+          <div class="res">
+            <div><span class="small muted">AI 工具额度 $120</span><strong class="mono">还差 <span class="sig">¥40</span></strong></div>
+            <div><span class="small muted">15 天训练 ¥700</span><strong class="mono">1 期，余 <span class="sig">¥100</span></strong></div>
+          </div>
+          <div class="row"><button class="btn pri">继续换算 →</button><button class="btn sec" disabled>保存为常用</button></div>
+        </section>
+      </div>
+
+      <div class="cols">
+        <section class="card">
+          <div class="row spread"><span class="st info"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4"/></svg>待确认事项</span><span class="small muted mono">进度 1/3</span></div>
+          <h3 class="serif" style="font-size:22px">提交课程报告</h3>
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div class="loop">
+            <div><span class="st ok"><svg viewBox="0 0 12 12"><path d="M4.6 9.6 1.4 6.4l1.2-1.2 2 2 4.8-4.8 1.2 1.2z"/></svg>已记录</span>事件</div>
+            <div class="cur"><span class="st info"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4"/></svg>待复盘</span>决策</div>
+            <div><span class="st neu">未开始</span>规则</div>
+            <div><span class="st neu">未开始</span>证据</div>
+          </div>
+          <div class="row"><button class="btn pri">继续复盘 →</button></div>
+        </section>
+
+        <section class="card">
+          <h3>提示条</h3>
+          <div class="banner ok"><svg viewBox="0 0 12 12"><path d="M4.6 9.6 1.4 6.4l1.2-1.2 2 2 4.8-4.8 1.2 1.2z"/></svg><div><b>规则已验证有效</b>最近 3 次都按规则先重开附件确认。</div></div>
+          <div class="banner warn"><svg viewBox="0 0 12 12"><path d="M6 1 11.5 11H.5z"/></svg><div><b>冷静期还没结束</b>结束后再确认一次需求，再启动审核。</div></div>
+          <div class="banner bad"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" transform="rotate(45 6 6)"/></svg><div><b>保存失败</b>草稿已保留在当前页面，可以直接重试。</div></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="row spread"><h3>人生热力图</h3>
+          <div class="legend"><span><i style="background:var(--rl-ui-heat-past)"></i>已过去</span><span><i style="background:var(--rl-ui-signal)"></i>本周</span><span><i style="background:var(--rl-ui-subtle)"></i>未来</span></div></div>
+        <div class="heat" aria-hidden="true"></div>
+      </section>
+    </main>
+  </div>
+  <div class="tabbar" aria-hidden="true">
+    <a aria-current="page"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页</a>
+    <a><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01"/></svg>换算</a>
+    <a><svg class="ico" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>事件</a>
+    <a><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>复盘</a>
+    <a><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/></svg>档案</a>
+  </div>
+</div>
+</template>
+
+<script>
+(() => {
+  const KEY = "ruleloop-palette-review-2026-11";
+  const state = { scheme: "ember", mode: "system", view: "side" };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const mode = () => state.mode === "system" ? (mq.matches ? "dark" : "light") : state.mode;
+  const NAME = { base: () => mode() === "dark" ? "现状 · 靛夜" : "现状 · 石白", ember: () => "A · 炽橙", iris: () => "C · 电紫", rose: () => "D · 品红", cyan: () => "E · 青蓝", jade: () => "F · 翠绿" };
+  if (!NAME[state.scheme]) state.scheme = "ember";
+  const stage = document.getElementById("stage"), tpl = document.getElementById("tpl");
+
+  function frame(scheme) {
+    const el = tpl.content.firstElementChild.cloneNode(true);
+    el.dataset.scheme = scheme; el.dataset.mode = mode();
+    const heat = el.querySelector(".heat"), total = 52 * 7, past = Math.round(total * .36);
+    for (let i = 0; i < total; i++) { const c = document.createElement("i"); if (i < past) c.className = "p"; else if (i === past) c.className = "c"; heat.append(c); }
+    el.querySelectorAll("a[href='#']").forEach(a => a.addEventListener("click", e => e.preventDefault()));
+    return el;
+  }
+
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+  function tokens(probe) {
+    const cs = getComputedStyle(probe), v = n => cs.getPropertyValue("--rl-ui-" + n).trim().toUpperCase();
+    const sw = [["page", "页面底"], ["surface", "面板"], ["subtle", "次级底"], ["divider", "分隔线"], ["control-border", "控件边界"], ["text", "正文"], ["text-muted", "次要文字"], ["action", "主按钮"],
+      ["signal", "信号色"], ["signal-ink", "信号小字"], ["info-fill", "待确认底"], ["warning-fill", "风险底"], ["success-fill", "完成底"], ["danger-fill", "高影响底"]];
+    document.getElementById("swTitle").textContent = "色板 · " + NAME[state.scheme]() + " · " + (mode() === "dark" ? "深色" : "浅色");
+    document.getElementById("sw").innerHTML = sw.map(([k, n]) => `<div><b style="background:${v(k)}"></b>${n}<br><code>${v(k)}</code></div>`).join("");
+    const pairs = [["正文 / 面板", v("text"), v("surface"), 4.5], ["次要文字 / 页面底", v("text-muted"), v("page"), 4.5], ["控件边界 / 面板", v("control-border"), v("surface"), 3],
+      ["主按钮文字 / 主按钮", v("on-action"), v("action"), 4.5], ["信号大数字 / 面板", v("signal-display"), v("surface"), 3], ["信号小字 / 页面底", v("signal-ink"), v("page"), 4.5],
+      ["待确认 文字 / 底", v("info-text"), v("info-fill"), 4.5], ["风险 文字 / 底", v("warning-text"), v("warning-fill"), 4.5], ["完成 文字 / 底", v("success-text"), v("success-fill"), 4.5], ["高影响 文字 / 底", v("danger-text"), v("danger-fill"), 4.5]];
+    document.getElementById("cr").innerHTML = "<tr><th>组合</th><th>色值</th><th>对比度</th><th>要求</th></tr>" + pairs.map(([n, f, b, need]) => {
+      const r = ratio(f, b); return `<tr><td>${n}</td><td><code>${f}</code> / <code>${b}</code></td><td class="${r >= need ? "ok" : "no"}">${r.toFixed(2)} ${r >= need ? "通过" : "不足"}</td><td>≥ ${need}</td></tr>`;
+    }).join("");
+  }
+
+  function render() {
+    stage.dataset.view = state.view; stage.replaceChildren();
+    for (const s of state.view === "desk" ? [state.scheme] : ["base", "ember", "iris", "rose", "cyan", "jade"]) {
+      const fig = document.createElement("figure"); fig.className = "shot";
+      const cap = document.createElement("figcaption"); cap.textContent = NAME[s]() + " · " + (mode() === "dark" ? "深色" : "浅色");
+      fig.append(cap, frame(s)); stage.append(fig);
+    }
+    const probe = frame(state.scheme); probe.hidden = true; document.body.append(probe); tokens(probe); probe.remove();
+    document.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[seg.dataset.key]))));
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  }
+
+  document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; state[seg.dataset.key] = b.dataset.v; render();
+  }));
+  mq.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

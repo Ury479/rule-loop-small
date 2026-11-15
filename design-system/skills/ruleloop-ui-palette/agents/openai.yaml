@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuleLoop UI 配色"
+  short_description: "Apply the Ember light and dark palette to an existing RuleLoop UI"
+  default_prompt: "使用 $ruleloop-ui-palette 覆盖 RuleLoop 指定页面的配色，默认跟随系统，可固定浅色或深色。"

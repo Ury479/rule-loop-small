@@ -1,0 +1,52 @@
+name: ruleloop-site
+services:
+  web:
+    image: ruleloop-site:${RELEASE_ID:?set RELEASE_ID}
+    build:
+      context: ..
+      args:
+        BASE_IMAGE: ${NODE_IMAGE:?set pinned NODE_IMAGE}
+        SITE_URL: ${SITE_URL:?set SITE_URL}
+    restart: unless-stopped
+    init: true
+    env_file: /opt/ruleloop-site/.env
+    environment:
+      DATABASE_PATH: /data/waitlist.sqlite
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - /var/lib/ruleloop-site:/data
+    networks: [site]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  nginx:
+    image: ${NGINX_IMAGE:?set pinned NGINX_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - /opt/ruleloop-site/nginx:/etc/nginx/conf.d:ro
+      - /opt/ruleloop-site/acme:/var/www/acme:ro
+      - /opt/ruleloop-site/letsencrypt:/etc/letsencrypt:ro
+    networks: [site]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  certbot:
+    image: ${CERTBOT_IMAGE:?set pinned CERTBOT_IMAGE}
+    profiles: ["tools"]
+    volumes:
+      - /opt/ruleloop-site/acme:/var/www/acme
+      - /opt/ruleloop-site/letsencrypt:/etc/letsencrypt
+      - /opt/ruleloop-site/certbot-work:/var/lib/letsencrypt
+      - /opt/ruleloop-site/certbot-logs:/var/log/letsencrypt
+networks:
+  site:

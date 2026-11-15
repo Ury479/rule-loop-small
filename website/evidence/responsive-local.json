@@ -1,0 +1,122 @@
+[
+  {
+    "route": "home",
+    "width": 390,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "home",
+    "width": 768,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "home",
+    "width": 1440,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "pricing",
+    "width": 390,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "pricing",
+    "width": 768,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "pricing",
+    "width": 1440,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "waitlist",
+    "width": 390,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "waitlist",
+    "width": 768,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "waitlist",
+    "width": 1440,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "privacy",
+    "width": 390,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "privacy",
+    "width": 768,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "privacy",
+    "width": 1440,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 1440,
+    "viewport": 1440
+  },
+  {
+    "route": "terms",
+    "width": 390,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 390,
+    "viewport": 390
+  },
+  {
+    "route": "terms",
+    "width": 768,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 768,
+    "viewport": 768
+  },
+  {
+    "route": "terms",
+    "width": 1440,
+    "brokenImages": 0,
+    "headings": 1,
+    "scroll": 1440,
+    "viewport": 1440
+  }
+]
