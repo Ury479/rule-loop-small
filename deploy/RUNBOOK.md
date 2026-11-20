@@ -113,3 +113,9 @@ For a code rollback, stop the review overlay services and restore the previous w
 生产域名为 `https://ruleloop.xiaobulab.cn`。更新首页与专注功能时，先记录当前发布目录、实际运行的 web / worker 镜像及数据库迁移序号。将当前工作区中的应用源码、迁移和本地音轨一同打包。使用独立 release ID 构建候选镜像。完成备份及目录校验后，通过候选 migrate 镜像应用迁移，确认迁移清单包含 `0006_home_focus` 和 `0007_focus_target_guard`。既有生产数据和配置由 shared 目录与数据库卷提供。
 
 切换后用生产域名验证登录、五个导航入口与独立人生热力图、任务 DDL、打卡及专注页，使用专用验收账户验证复盘可保存。未认证请求可能由代理提前返回 401，单凭该状态无法证明样本接口已升级。应检查有效授权调用返回 schemaVersion 1，并在撤权后重试。记录实际 release ID、已验证备份、迁移数、应用及 worker 健康状态。回退时恢复原应用版本，保留兼容的新增表及期间的用户记录。[HTTP 接口](../docs/API.md)
+
+## 2026-11-20 生产发布
+
+应用提交 `b34328b` 已在 `https://ruleloop.xiaobulab.cn` 上线。活动目录为 `/opt/ruleloop/releases/20261120-b34328b`，前一应用版本为 `20261112-five-themes-v1`。发布前备份为 `/var/backups/ruleloop/ruleloop-20261120T073841Z.dump`，已通过 pg_restore 目录校验。迁移记录由 6 条增至 8 条，Web 与 PostgreSQL 容器健康。
+
+公网 Chrome 使用临时账户验证了桌面侧栏底部、手机底栏、4160 个周格、创建 DDL、习惯打卡、从事项启动倒计时、临时加时、保存复盘。使用独立 HTTP 客户端以只读凭据取得 schemaVersion 1 和实际复盘内容，撤权后收到 401。验收结束后按账户 ID 和唯一邮箱清理临时账户，并确认匹配数为零。
