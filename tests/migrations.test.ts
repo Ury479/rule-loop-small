@@ -146,21 +146,21 @@ it("upgrades a populated pre-agent schema, preserves historical records, and rep
           "SELECT count(*)::int n FROM pg_tables WHERE schemaname='public'",
         )
       ).rows[0].n,
-    ).toBe(67);
+    ).toBe(71);
     expect(
       (
         await fresh.query(
           "SELECT count(*)::int n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(6);
+    ).toBe(8);
     expect(
       (
         await fresh.query(
           "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'",
         )
       ).rows[0].n,
-    ).toBe(65);
+    ).toBe(69);
   } finally {
     await fresh?.end();
     await admin.query(`DROP DATABASE IF EXISTS "${database}"`);

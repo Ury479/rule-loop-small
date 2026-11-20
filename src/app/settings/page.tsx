@@ -34,7 +34,9 @@ const modules = [
   ["/entertainment", "娱乐闭环"],
   ["/morning-routine", "晨间启动"],
   ["/night-ritual", "夜间仪式"],
-  ["/", "寿命记录"],
+  ["/lifespan", "寿命记录"],
+  ["/habits", "继续上次"],
+  ["/pomodoro", "专注"],
   ["/translate", "翻译工具"],
 ] as const;
 
@@ -87,6 +89,7 @@ export default async function SettingsPage() {
         </section>
         <EntropySettings
           initialBirthDate={entropyConfig.birthDate}
+          initialHasStoredBirthDate={entropyConfig.hasStoredBirthDate}
           initialModelTreeUrl={entropyConfig.modelTreeUrl}
         />
         <SettingsPanel initialOrder={navOrder} />

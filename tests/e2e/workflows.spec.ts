@@ -708,6 +708,7 @@ test.describe("authenticated workflows", () => {
       );
 
       await page.goto("/");
+      await page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "More", exact: true }).click();
       await page.getByRole("link", { name: "Dashboard", exact: true }).click();
       await expect(page).toHaveURL("/dashboard");
       const homeComparison = page.getByRole("region", {
@@ -1455,7 +1456,7 @@ test.describe("authenticated workflows", () => {
         password: "Lifespan-score-test-2026!",
       });
       const page = await context.newPage();
-      await page.goto("/");
+      await page.goto("/lifespan");
       await fill(page, "birth-date", "2000-01-01");
       await page.getByRole("button", { name: "开始倒计时" }).click();
       const score = page.locator("#quality-score");
@@ -1497,18 +1498,17 @@ test.describe("authenticated workflows", () => {
         password: "Lifespan-language-test-2026!",
       });
       const page = await context.newPage();
-      await page.goto("/");
+      await page.goto("/lifespan");
       const mobileNav = page.getByRole("navigation", { name: "底部导航" });
       const home = mobileNav.getByRole("link").nth(0);
-      const convert = mobileNav.getByRole("link").nth(1);
+      const taskEntry = mobileNav.getByRole("link").nth(1);
       await expect(home).toHaveAttribute("href", "/");
       await expect(home).toHaveAttribute("aria-current", "page");
-      await expect(convert).toHaveAttribute("href", "/convert");
-      await convert.click();
-      await expect(page).toHaveURL("/convert");
-      await expect(convert).toHaveAttribute("aria-current", "page");
-      await expect(page.getByRole("link", { name: "支出复盘", exact: true })).toBeVisible();
-      await home.click();
+      await expect(taskEntry).toHaveAttribute("href", "/tasks");
+      await taskEntry.click();
+      await expect(page).toHaveURL("/tasks");
+      await expect(taskEntry).toHaveAttribute("aria-current", "page");
+      await page.goto("/lifespan");
 
       const nearTerm = page.locator("#near-term");
       const weekGrid = page.locator("#life-weeks").getByRole("img");
@@ -1529,7 +1529,7 @@ test.describe("authenticated workflows", () => {
 
       const heatmap = page.getByRole("region", { name: "人生热力图" });
       await page.getByRole("link", { name: "查看人生热力图" }).click();
-      await expect(page).toHaveURL("/#life-weeks");
+      await expect(page).toHaveURL("/lifespan#life-weeks");
       await expect(heatmap).toBeFocused();
       await expect(weekGrid).toHaveAccessibleName(/周历预览，尚未设置出生日期/);
       await expect(weekGrid.locator(":scope > div")).toHaveCount(4160);
@@ -1555,7 +1555,7 @@ test.describe("authenticated workflows", () => {
       }
       const desktopNav = page.getByRole("navigation", { name: "主导航" });
       await expect(desktopNav.getByRole("link").nth(0)).toHaveAttribute("href", "/");
-      await expect(desktopNav.getByRole("link").nth(1)).toHaveAttribute("href", "/convert");
+      await expect(desktopNav.getByRole("link").nth(1)).toHaveAttribute("href", "/tasks");
       await page.setViewportSize(viewport);
       const remainingDays = await page
         .getByRole("region", { name: "剩余天数", exact: true })
@@ -1570,7 +1570,7 @@ test.describe("authenticated workflows", () => {
         page.getByText(`按 80 年规划参考计算，共剩余 ${remainingDays.trim()} 天。`, { exact: true }),
       ).toBeVisible();
       await page.getByRole("link", { name: "看近 7 天", exact: true }).click();
-      await expect(page).toHaveURL("/#near-term");
+      await expect(page).toHaveURL("/lifespan#near-term");
       await page.getByRole("link", { name: "查看任务清单", exact: true }).click();
       await expect(page).toHaveURL("/tasks");
     } finally {
@@ -1679,6 +1679,9 @@ test.describe("authenticated workflows", () => {
       await expect(
         page.getByText("今日质量分 85/100", { exact: true }),
       ).toBeVisible();
+      await page.getByRole("button", { name: "Switch interface to English" }).click();
+      await expect(page.getByText("Today's quality score 85/100", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "切换界面为中文" }).click();
     } finally {
       try {
         await admin.query('DELETE FROM "user" WHERE email = $1', [email]);
@@ -1784,9 +1787,9 @@ test.describe("authenticated workflows", () => {
         name: "看近 7 天",
         exact: true,
       });
-      await expect(nearTermLink).toHaveAttribute("href", "/#near-term");
+      await expect(nearTermLink).toHaveAttribute("href", "/lifespan#near-term");
       await nearTermLink.click();
-      await expect(page).toHaveURL("/#near-term");
+      await expect(page).toHaveURL("/lifespan#near-term");
       await expect(page.locator("#birth-date")).toBeVisible();
       const nearTerm = page.locator("#near-term");
       const taskLink = nearTerm.getByRole("link", { name: title, exact: true });
@@ -1812,7 +1815,7 @@ test.describe("authenticated workflows", () => {
       await checkbox.press("Space");
       await expect(checkbox).toBeChecked();
 
-      await page.goto("/");
+      await page.goto("/lifespan");
       await expect(taskLink).toHaveCount(0);
       await convertLink.click();
       await expect(page).toHaveURL(detailPath);
@@ -1823,7 +1826,7 @@ test.describe("authenticated workflows", () => {
       );
       expect(expired.rowCount).toBe(1);
 
-      await page.goto("/");
+      await page.goto("/lifespan");
       await expect(convertLink).toHaveCount(0);
       await page.goto("/dashboard");
       await expect(homeCheckIn).toContainText("冷静期已结束");
@@ -2079,7 +2082,7 @@ test("settings exposes all modules and preserves configuration", async ({
   await page.goto("/settings");
   await expect(
     page.getByRole("navigation", { name: "全部功能" }).getByRole("link"),
-  ).toHaveCount(22);
+  ).toHaveCount(25);
   const birth = page.locator("#entropy-birth");
   const modelTree = page.locator("#entropy-model-tree");
   const date =

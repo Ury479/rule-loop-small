@@ -227,3 +227,24 @@
     transition-timing-function: ease-out;
   }
 }
+
+.focus-bar {
+  position: fixed;
+  z-index: 35;
+  bottom: calc(4rem + env(safe-area-inset-bottom) + 8px);
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 3px 20px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.focus-bar-link { display: flex; align-items: center; flex: 1; gap: 12px; min-width: 0; min-height: 44px; }
+@media (min-width: 1024px) {
+  .focus-bar { bottom: 16px; left: calc(12.5rem + 32px); right: 32px; }
+}

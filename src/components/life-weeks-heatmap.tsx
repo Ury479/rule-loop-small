@@ -22,12 +22,15 @@ function shadeOf(slot: number): string {
 
 export function LifeWeeksHeatmap({
   progress,
+  standalone = false,
 }: {
+  standalone?: boolean;
   progress: Pick<
     LifespanSummary,
     "completedSlots" | "currentYear" | "weeksRemaining"
   > | null;
 }) {
+  const Heading = standalone ? "h1" : "h2";
   const completedSlots = progress?.completedSlots ?? 0;
   const currentSlot = progress?.currentYear != null ? completedSlots : -1;
   const slotProgress = `${completedSlots.toLocaleString()} / ${LIFESPAN_TOTAL_SLOTS.toLocaleString()} 格`;
@@ -43,9 +46,9 @@ export function LifeWeeksHeatmap({
       className="scroll-mt-6 rounded-lg border border-border bg-card p-5 shadow-card"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="life-weeks-title" className="font-serif text-lg">
+        <Heading id="life-weeks-title" className="font-serif text-lg">
           人生热力图
-        </h2>
+        </Heading>
         <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
           {progress ? slotProgress : "周格预览"}
         </p>

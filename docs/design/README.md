@@ -1,5 +1,9 @@
 # RuleLoop 前端样式交付
 
+## 首页与专注（2026-11-19）
+
+[设计评审](home-focus/README.md)记录已确认的信息架构、Local Codex 高保真生成、桌面／手机截图及正式实现。[产品方案](../PRD-HOME-FOCUS.md) · [验收记录](../HOME-FOCUS-ACCEPTANCE.md)
+
 ## 专注计时与复盘（2026-11-14）
 
 [番茄钟设计评审](pomodoro/README.md)记录滴答清单界面证据、RuleLoop 视觉方向和原型验收路径。[功能需求](../PRD-POMODORO.md)

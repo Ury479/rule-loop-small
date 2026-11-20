@@ -1,6 +1,8 @@
-# RuleLoop 账号版
+# RuleLoop 人生管理系统
 
-将事件、关键确认、复盘、规则与验证证据连成闭环。本轮完整承接 v0 的 64 个页面和 63 张 PostgreSQL 表，并保留三个旧地址兼容入口。数据按登录账户保存；账号应用已于 2026-10-29 部署至独立服务器。
+RuleLoop 帮助个人把长期目标落实到每天的行动。首页查看期限、打卡习惯，从待办直接开始专注，再把复盘保存为可回看的样本。任务、事件、规则、消费决策和寿命记录共用同一个账户。
+
+[产品需求](docs/PRD-HOME-FOCUS.md) · [HTTP 接口](docs/API.md) · [架构](docs/ARCHITECTURE.md) · [部署与维护](deploy/RUNBOOK.md)
 
 技术栈：Next.js 16.2.10、React 19.2.4、TypeScript、Tailwind CSS 4、PostgreSQL 17、Drizzle、Better Auth。使用 npm 和 `src/` 目录，直接依赖与 lockfile 均固定版本。
 
@@ -12,11 +14,13 @@
 
 ## 首页与导航
 
-首页展示寿命倒计时、未来一周的事项、今日质量分与人生热力图。桌面侧栏和手机底栏的第二项「换算」打开 `/convert`。从首页的「工作台」可查看原有的金额预览、当前任务和待确认事项。
+2026-11-19 本地实现五个入口：**首页、任务、专注、更多、人生热力图**。已先通过 OpenDesign 的 Local Codex 模式生成高保真原型，完成桌面和手机评审，再接入真实账户数据。[产品方案](docs/PRD-HOME-FOCUS.md) · [设计评审](docs/design/home-focus/README.md)
+
+首页主区展示 DDL 与临期倒计时，右侧可直接打卡并查看 13 周热力图。任务期限与任务树共用数据，独立重要日期支持仅日期或精确时刻。寿命记录在首页底部默认折叠，完整内容位于 `/lifespan`。「更多」收纳常用的回顾、日常节律与设置，旧地址仍可直接访问。以上为本地代码状态，线上实例需要另行部署才会更新。
 
 ## 继续上次 · 习惯打卡
 
-账号版从首页「继续上次」进入 `/habits`。工作区顶部显示 13 周的打卡热力图，可按习惯筛选，并在日期格上查看当天次数。下方展示最多两项正在养成的习惯。可添加、改名、删除和暂存习惯，满两项时新习惯进入暂存区。已存在的本地环境需要先运行下方的迁移命令。[功能需求](docs/PRD-CONTINUE-LAST.md) · [原型与评审说明](docs/design/continue-last/README.md) · [路线图](docs/ROADMAP.md)
+首页直接显示最多两项正在养成的习惯。通用与阅读习惯可直接记录，项目习惯填写一句实际产出；从「继续上次」进入 `/habits` 查看完整工作区。两处共用同一份账户记录、习惯管理与热力图。可添加、改名、删除和暂存习惯，满两项时新习惯进入暂存区。已存在的本地环境需要先运行下方的迁移命令。[功能需求](docs/PRD-CONTINUE-LAST.md) · [原型与评审说明](docs/design/continue-last/README.md) · [路线图](docs/ROADMAP.md)
 
 ## 决策拦截台 · Hermes 支出审核
 
@@ -24,7 +28,9 @@
 
 ## 番茄钟迭代
 
-目前可从「晨间启动」使用固定 25 分钟的番茄钟。新版计时工作区、正计时测边界、倒计时训练、环境声、轻复盘及 Hermes 样本读取处于设计阶段。[功能需求](docs/PRD-POMODORO.md) · [设计评审](docs/design/pomodoro/README.md)
+「专注」打开 `/pomodoro`，顶部 `+` 可新建正计时或倒计时。正计时可标记注意力边界，保存复盘后用于下一轮训练；倒计时支持本轮临时加减一分钟。首页 DDL、习惯与晨间入口可带入来源，底栏随时返回同一场计时。暂停、跨页与刷新保留服务端有效时间。
+
+计时页提供 10 种雨声、海浪和白噪音，均为本地合成素材，默认静音。结束后可写 1–3 分钟轻复盘，也可稍后补填。样本支持 JSON 导出与有效期 30 天、可撤销的只读凭据。已有环境需应用 `0006_home_focus`、`0007_focus_target_guard` 迁移。[功能需求](docs/PRD-POMODORO.md) · [设计评审](docs/design/home-focus/README.md) · [Hermes 读取说明](docs/HERMES-FOCUS-SAMPLES.md)
 
 ## 界面外观
 
@@ -80,6 +86,8 @@ AI 翻译保留 Vercel AI Gateway 接口，配置 `AI_GATEWAY_API_KEY` 后可用
 
 ## 路由与资料
 
+- 首页、任务、专注、更多、人生热力图：`/`、`/tasks`、`/pomodoro`、`/more`
+- 专注计时与只读样本：`/pomodoro/timer?session=<id>`、`/api/pomodoro/samples`
 - 事件与复盘：`/event-library`、`/event-library/new`、`/reviews/new`
 - 关键确认、规则、档案：`/critical-confirmations/new`、`/rules`、`/archive`
 - 消费：`/convert`、`/spending-review`
@@ -93,3 +101,5 @@ AI 翻译保留 Vercel AI Gateway 接口，配置 `AI_GATEWAY_API_KEY` 后可用
 [架构与迁移对比](docs/ARCHITECTURE.md) · [验收报告](docs/upgrade/REPORT.md) · [页面清单](docs/upgrade/PAGES.md)。此前验证卡、官网规划和原型文档保留作历史参考；本轮范围以已确认的 64 页面升级为准。`website/` 是独立官网工程，不属于本次账号应用的构建与测试目标。
 
 完整原项目备份位于 `.upgrade/original-project.tar.gz`，原始 v0 资产未修改。恢复步骤见验收报告。
+
+人生热力图位于桌面侧栏底部，手机底栏最右侧可进入同一个独立页面 `/life-weeks`。首页保留期限、习惯与折叠的寿命记录。「更多」隐藏低频工具入口，历史数据和旧链接继续可用。

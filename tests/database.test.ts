@@ -72,6 +72,10 @@ async function fixture(
     values.review_id = await fixture("spending_reviews", userId, fresh);
     values.payload = {};
   }
+  if (table === "focus_reviews") values.session_id = await fixture("focus_sessions", userId);
+  if (table === "focus_sessions") { values.mode = "stopwatch"; values.ended_at = new Date(); }
+  if (table === "focus_timers") values.mode = "stopwatch";
+  if (table === "important_dates") values.day = "2030-01-01";
   for (const column of config.columns) {
     if (column.name in values || !column.notNull || column.hasDefault)
       continue;
@@ -80,6 +84,8 @@ async function fixture(
     );
     values[column.name] = relation
       ? await fixture(relation[2], userId)
+      : column.columnType === "PgUUID"
+        ? randomUUID()
       : column.dataType === "number"
         ? 1
         : column.dataType === "boolean"
@@ -89,7 +95,7 @@ async function fixture(
             : `${table}-${column.name}-${userId}-${randomUUID()}`;
   }
   const keys = Object.keys(values);
-  const idColumn = table === "spending_review_jobs" ? "review_id" : "id";
+  const idColumn = table === "spending_review_jobs" ? "review_id" : table === "focus_reviews" ? "session_id" : "id";
   const result = await admin.query(
     `INSERT INTO ${quote(table)} (${keys.map(quote)}) VALUES (${keys.map((_, i) => "$" + (i + 1))}) RETURNING ${quote(idColumn)} AS id`,
     Object.values(values),
@@ -162,8 +168,8 @@ afterAll(async () => {
 });
 
 describe("all business tables enforce account isolation", () => {
-  it("uses 67 tables, 63 forced RLS policies and an unprivileged runtime role", async () => {
-    expect(configs).toHaveLength(63);
+  it("uses 71 tables, 67 forced RLS policies and an unprivileged runtime role", async () => {
+    expect(configs).toHaveLength(67);
     const roles = await pool.query(
       "SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user",
     );
@@ -171,13 +177,13 @@ describe("all business tables enforce account isolation", () => {
     const result = await admin.query(
       "SELECT count(*)::int n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relrowsecurity AND c.relforcerowsecurity",
     );
-    expect(result.rows[0].n).toBe(63);
+    expect(result.rows[0].n).toBe(67);
   });
   it.each(configs.map((c) => c.name))(
     "%s hides other accounts, rejects forged owners and unscoped reads",
     async (table) => {
       const other = fixtureIds.get(`policy-b:${table}`);
-      const idColumn = table === "spending_review_jobs" ? "review_id" : "id";
+      const idColumn = table === "spending_review_jobs" ? "review_id" : table === "focus_reviews" ? "session_id" : "id";
       await asAccount("policy-a", async (c) => {
         expect(
           (await c.query(`SELECT ${idColumn} FROM ${quote(table)}`)).rows,

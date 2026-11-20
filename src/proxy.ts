@@ -4,9 +4,11 @@ import { auth } from "@/lib/auth";
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (pathname.startsWith("/api/auth/")) return NextResponse.next();
+  // This route verifies a scoped read token itself, including revocation and RLS.
+  if (pathname === "/api/pomodoro/samples") return NextResponse.next();
   if (
     !pathname.startsWith("/api/") &&
-    /\.(?:png|jpe?g|webp|svg|ico|gif|woff2?|css|js)$/.test(pathname)
+    /\.(?:png|jpe?g|webp|svg|ico|gif|woff2?|css|js|mp3|ogg|wav)$/.test(pathname)
   ) {
     return NextResponse.next();
   }

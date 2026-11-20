@@ -2013,6 +2013,84 @@ export const habitCheckins = pgTable(
   ],
 );
 
+export const importantDates = pgTable("important_dates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  day: text("day").notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  revision: integer("revision").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("important_dates_owned_id").on(table.id, table.userId),
+  index("important_dates_account").on(table.userId, table.day),
+  check("important_dates_day", sql`${table.day} ~ '^\\d{4}-\\d{2}-\\d{2}$'`),
+]);
+
+export const focusTimers = pgTable("focus_timers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  mode: text("mode").notNull().default("countdown"),
+  targetSeconds: integer("target_seconds"),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("focus_timers_owned_id").on(table.id, table.userId),
+  index("focus_timers_account").on(table.userId),
+  check("focus_timers_mode", sql`(${table.mode} = 'stopwatch' and ${table.targetSeconds} is null) or (${table.mode} = 'countdown' and ${table.targetSeconds} is not null and ${table.targetSeconds} between 60 and 10800)`),
+]);
+
+export const focusSessions = pgTable("focus_sessions", {
+  id: uuid("id").primaryKey(),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
+  timerId: uuid("timer_id"),
+  title: text("title").notNull(),
+  mode: text("mode").notNull(),
+  initialTargetSeconds: integer("initial_target_seconds"),
+  targetSeconds: integer("target_seconds"),
+  elapsedMs: bigint("elapsed_ms", { mode: "number" }).notNull().default(0),
+  boundaryMs: bigint("boundary_ms", { mode: "number" }),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  runningSince: timestamp("running_since", { withTimezone: true }),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+  endReason: text("end_reason"),
+  revision: integer("revision").notNull().default(0),
+  sourceTaskId: integer("source_task_id"),
+  sourceHabitId: uuid("source_habit_id"),
+  sourceDateId: uuid("source_date_id"),
+}, (table) => [
+  uniqueIndex("focus_sessions_owned_id").on(table.id, table.userId),
+  uniqueIndex("focus_sessions_one_active").on(table.userId).where(sql`${table.endedAt} is null`),
+  index("focus_sessions_recent").on(table.userId, table.startedAt),
+  foreignKey({ name: "focus_sessions_owned_timer", columns: [table.timerId, table.userId], foreignColumns: [focusTimers.id, focusTimers.userId] }),
+  foreignKey({ name: "focus_sessions_owned_task", columns: [table.sourceTaskId, table.userId], foreignColumns: [treeTasks.id, treeTasks.userId] }),
+  foreignKey({ name: "focus_sessions_owned_habit", columns: [table.sourceHabitId, table.userId], foreignColumns: [habits.id, habits.userId] }),
+  foreignKey({ name: "focus_sessions_owned_date", columns: [table.sourceDateId, table.userId], foreignColumns: [importantDates.id, importantDates.userId] }),
+  check("focus_sessions_mode", sql`(${table.mode} = 'stopwatch' and ${table.targetSeconds} is null and ${table.initialTargetSeconds} is null) or (${table.mode} = 'countdown' and ${table.targetSeconds} is not null and ${table.initialTargetSeconds} is not null and ${table.targetSeconds} between 1 and 10800 and ${table.initialTargetSeconds} between 60 and 10800)`),
+  check("focus_sessions_duration", sql`${table.elapsedMs} >= 0 and (${table.boundaryMs} is null or ${table.boundaryMs} >= 0)`),
+  check("focus_sessions_ended", sql`${table.endedAt} is null or ${table.runningSince} is null`),
+  check("focus_sessions_source", sql`num_nonnulls(${table.sourceTaskId}, ${table.sourceHabitId}, ${table.sourceDateId}) <= 1`),
+]);
+
+export const focusReviews = pgTable("focus_reviews", {
+  sessionId: uuid("session_id").primaryKey(),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
+  outcome: text("outcome").notNull().default(""),
+  signal: text("signal").notNull().default(""),
+  nextStep: text("next_step").notNull().default(""),
+  savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({ name: "focus_reviews_owned_session", columns: [table.sessionId, table.userId], foreignColumns: [focusSessions.id, focusSessions.userId] }).onDelete("cascade"),
+  index("focus_reviews_recent").on(table.userId, table.savedAt),
+]);
+
+export type FocusSession = typeof focusSessions.$inferSelect;
+export type FocusTimer = typeof focusTimers.$inferSelect;
+export type FocusReview = typeof focusReviews.$inferSelect;
+
 export type CriticalConfirmation = typeof criticalConfirmations.$inferSelect;
 export type ConfirmationItem = typeof confirmationItems.$inferSelect;
 export type ConfirmationEvidenceRecord =

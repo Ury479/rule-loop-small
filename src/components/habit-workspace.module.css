@@ -6,6 +6,53 @@
 .workspace {
   min-width: 0;
 }
+.compact .overview {
+  display: block;
+}
+.compact .header {
+  margin: 0 0 12px;
+  align-items: center;
+  flex-direction: row;
+}
+.compact .header h2 {
+  font-size: 1.15rem;
+}
+.compact .tracks {
+  display: block;
+}
+.compact .track {
+  display: block;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  margin-bottom: 12px;
+}
+.compact .trackTools,
+.compact .breakpoint {
+  display: none;
+}
+.compact .focus {
+  font-size: 0.95rem;
+}
+.compact .trackContent {
+  margin: 12px 0;
+}
+.compact .heatmap {
+  margin-top: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+}
+.compact .heatmap h2 {
+  font-size: 0.875rem;
+}
+.compact .back {
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
 .workspace h1 {
   font-size: clamp(2rem, 4vw, 3.25rem);
   font-weight: 760;
@@ -180,7 +227,11 @@
 .legend i[data-level="2"] {
   background: var(--checkin-many);
 }
-.calendarDay:is([aria-current="date"], :hover, [data-highlighted="true"])::before {
+.calendarDay:is(
+    [aria-current="date"],
+    :hover,
+    [data-highlighted="true"]
+  )::before {
   box-shadow: inset 0 0 0 1px var(--ring);
 }
 .workspace .calendarDay:focus-visible {
