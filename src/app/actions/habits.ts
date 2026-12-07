@@ -14,7 +14,9 @@ export async function changeHabit(input: HabitCommand): Promise<HabitResult> {
   if (!parsed.success)
     return { ok: false, error: "请检查必填项、文字长度或链接格式。" };
   const result = await withAccount(() => applyHabitCommand(parsed.data));
-  if (result.ok || result.error === "习惯状态已更新，请重新选择。")
+  if (result.ok || result.error === "习惯状态已更新，请重新选择。") {
     revalidatePath("/habits");
+    revalidatePath("/");
+  }
   return result;
 }

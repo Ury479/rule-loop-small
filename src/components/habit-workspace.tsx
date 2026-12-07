@@ -6,6 +6,7 @@ import { useRef, useState, useTransition, type FormEvent } from "react";
 import { changeHabit } from "@/app/actions/habits";
 import { HabitHeatmap } from "@/components/habit-heatmap";
 import { TranslateToggle, useTranslator } from "@/components/page-translator";
+import { useFocus } from "@/components/focus-provider";
 import {
   Dialog,
   DialogContent,
@@ -44,6 +45,7 @@ function HabitTrack({
   quickRecord: (track: Track) => void;
 }) {
   const { id, paper, papers, latest, lastPosition, breakpoint } = track;
+  const focus = useFocus();
   const project = track.kind === "project";
   const reading = track.kind === "reading";
   const next = reading ? paper?.nextStep : track.nextStep;
@@ -115,6 +117,19 @@ function HabitTrack({
         )}
       </div>
       <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.quiet}
+          disabled={focus.busy}
+          onClick={() =>
+            void focus.open({
+              title: track.name,
+              source: { kind: "habit", id: track.id },
+            })
+          }
+        >
+          开始专注
+        </button>
         {reading && !paper ? (
           <button
             className={styles.secondary}
@@ -231,7 +246,13 @@ function HabitTrack({
   );
 }
 
-export function HabitWorkspace({ data }: { data: HabitDashboard }) {
+export function HabitWorkspace({
+  data,
+  compact = false,
+}: {
+  data: HabitDashboard;
+  compact?: boolean;
+}) {
   const { lang } = useTranslator();
   const locale = lang === "en" ? "en" : "zh-CN";
   const dateTime = new Intl.DateTimeFormat(locale, {
@@ -494,20 +515,26 @@ export function HabitWorkspace({ data }: { data: HabitDashboard }) {
     );
   }
 
+  const Container = compact ? "section" : "main";
   return (
-    <main className={styles.workspace} data-habit-workspace>
-      <div className={styles.spread}>
-        <Link href="/" className={styles.back}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          返回首页
-        </Link>
-        <TranslateToggle compact />
-      </div>
+    <Container
+      className={`${styles.workspace} ${compact ? styles.compact : ""}`}
+      data-habit-workspace
+    >
+      {!compact && (
+        <div className={styles.spread}>
+          <Link href="/" className={styles.back}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            返回首页
+          </Link>
+          <TranslateToggle compact />
+        </div>
+      )}
       <div className={styles.overview}>
         <header className={styles.header}>
           <div>
-            <h1>继续上次</h1>
-            <p>看看最近做了什么，再接着做一步。</p>
+            {compact ? <h2>正在养成</h2> : <h1>继续上次</h1>}
+            {!compact && <p>看看最近做了什么，再接着做一步。</p>}
           </div>
           <button
             className={styles.secondary}
@@ -517,7 +544,7 @@ export function HabitWorkspace({ data }: { data: HabitDashboard }) {
             管理习惯
           </button>
         </header>
-        <HabitHeatmap data={data} locale={locale} />
+        {!compact && <HabitHeatmap data={data} locale={locale} />}
       </div>
       {!modal && feedback && (
         <p
@@ -540,68 +567,87 @@ export function HabitWorkspace({ data }: { data: HabitDashboard }) {
           />
         ))}
       </div>
-      <section className={styles.history} aria-labelledby="habit-history-title">
-        <div className={styles.spread}>
-          <h2 id="habit-history-title">最近记录</h2>
-          {historyOptions.length > 1 && (
-            <select
-              aria-label="筛选最近记录"
-              value={activeFilter}
-              onChange={(event) => setFilter(event.target.value)}
-            >
-              <option value="">全部习惯</option>
-              {historyOptions.map(([id, name]) => (
-                <option value={id} key={id} data-no-translate>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-        {history.length ? (
-          <ul>
-            {history.map((item) => (
-              <li key={item.id}>
-                <time
-                  data-no-translate
-                  dateTime={item.occurredAt.toISOString()}
-                >
-                  {dateTime.format(item.occurredAt)}
-                </time>
-                <div>
-                  <p className={styles.context}>
-                    <strong data-no-translate>{item.habitName}</strong>
-                    {item.deletedAt && <span>已删除习惯</span>}
-                    {item.paperDirection && (
-                      <span>{PAPER_DIRECTION_LABELS[item.paperDirection]}</span>
-                    )}
-                    {item.paperTitle && (
-                      <span data-no-translate>{item.paperTitle}</span>
-                    )}
-                  </p>
-                  <p data-no-translate={item.progress ? "" : undefined}>
-                    {item.progress ??
-                      (item.paperTitle ? "已记录一次阅读" : "已记一次打卡")}
-                  </p>
-                  {item.nextStep && (
+      {compact && (
+        <>
+          <HabitHeatmap data={data} locale={locale} />
+          <Link href="/habits" className={styles.back}>
+            继续上次
+          </Link>
+        </>
+      )}
+      {!compact && (
+        <section
+          className={styles.history}
+          aria-labelledby="habit-history-title"
+        >
+          <div className={styles.spread}>
+            <h2 id="habit-history-title">最近记录</h2>
+            {historyOptions.length > 1 && (
+              <select
+                aria-label="筛选最近记录"
+                value={activeFilter}
+                onChange={(event) => setFilter(event.target.value)}
+              >
+                <option value="">全部习惯</option>
+                {historyOptions.map(([id, name]) => (
+                  <option value={id} key={id} data-no-translate>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {history.length ? (
+            <ul>
+              {history.map((item) => (
+                <li key={item.id}>
+                  <time
+                    data-no-translate
+                    dateTime={item.occurredAt.toISOString()}
+                  >
+                    {dateTime.format(item.occurredAt)}
+                  </time>
+                  <div>
                     <p className={styles.context}>
-                      <span>当时的下一步</span>
-                      <span data-no-translate>{item.nextStep}</span>
+                      <strong data-no-translate>{item.habitName}</strong>
+                      {item.deletedAt && <span>已删除习惯</span>}
+                      {item.paperDirection && (
+                        <span>
+                          {PAPER_DIRECTION_LABELS[item.paperDirection]}
+                        </span>
+                      )}
+                      {item.paperTitle && (
+                        <span data-no-translate>{item.paperTitle}</span>
+                      )}
                     </p>
-                  )}
-                  {item.evidenceUrl && (
-                    <a href={item.evidenceUrl} target="_blank" rel="noreferrer">
-                      查看产出链接
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.empty}>留下第一条进展后，就能在这里回看。</p>
-        )}
-      </section>
+                    <p data-no-translate={item.progress ? "" : undefined}>
+                      {item.progress ??
+                        (item.paperTitle ? "已记录一次阅读" : "已记一次打卡")}
+                    </p>
+                    {item.nextStep && (
+                      <p className={styles.context}>
+                        <span>当时的下一步</span>
+                        <span data-no-translate>{item.nextStep}</span>
+                      </p>
+                    )}
+                    {item.evidenceUrl && (
+                      <a
+                        href={item.evidenceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        查看产出链接
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.empty}>留下第一条进展后，就能在这里回看。</p>
+          )}
+        </section>
+      )}
 
       <Dialog
         open={modal !== null}
@@ -852,6 +898,6 @@ export function HabitWorkspace({ data }: { data: HabitDashboard }) {
           </DialogContent>
         )}
       </Dialog>
-    </main>
+    </Container>
   );
 }

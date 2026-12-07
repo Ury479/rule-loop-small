@@ -81,10 +81,10 @@ export function SettingsPanel({
         className="rounded-xl border border-border bg-card p-5"
       >
         <h2 id="nav-order-title" className="text-lg font-medium">
-          侧栏导航排序
+          更多功能排序
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          首页和换算固定在前两位。可调整下列侧栏模块的顺序。
+          主导航固定四项，下列排序应用到更多中的功能入口。
         </p>
 
         <ul className="mt-4 flex flex-col gap-2">

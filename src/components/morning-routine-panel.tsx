@@ -119,7 +119,7 @@ export function MorningRoutinePanel({
           </p>
         )}
         <div className="mt-6 border-t border-border pt-5">
-          <PomodoroTimer taskTitle={firstTask?.title} />
+          <PomodoroTimer taskTitle={firstTask?.title} taskId={firstTask?.id} />
         </div>
       </HudPanel>
 

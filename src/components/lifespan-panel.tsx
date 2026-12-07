@@ -15,6 +15,7 @@ import {
   type LifespanSummary,
 } from "@/app/actions/lifespan";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { HudPanel, MeterBar, StatTile } from "@/components/hud";
 import { LIFESPAN_REFERENCE_YEARS } from "@/lib/lifespan-progress";
 
@@ -30,64 +31,60 @@ export function LifespanPanel({
   const [birthInput, setBirthInput] = useState("");
   const [score, setScore] = useState(initial.todayScore ?? 60);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [birthError, setBirthError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // ── 未配置生日:内联引导 ──
-  if (!initial.configured) {
-    return (
-      <>
-        <HudPanel aria-labelledby="setup-title" accent="gold" className="p-5">
-          <h2 id="setup-title" className="font-serif text-xl">
-            先设置你的出生日期
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {`设置后按出生日期的 ${LIFESPAN_REFERENCE_YEARS} 周年显示剩余天数与整周。`}
-          </p>
-          <form
-            className="mt-4 flex flex-col gap-3 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setError(null);
-              startTransition(async () => {
-                try {
-                  const res = await saveBirthDate(birthInput);
-                  if (!res.ok) setError(res.error ?? "保存失败");
-                  else router.refresh();
-                } catch {
-                  reportActionError();
-                }
-              });
-            }}
-          >
-            <label className="sr-only" htmlFor="birth-date">
-              出生日期
-            </label>
-            <input
-              id="birth-date"
-              type="date"
-              required
-              value={birthInput}
-              onChange={(e) => setBirthInput(e.target.value)}
-              className="min-h-11 flex-1 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <button
-              type="submit"
-              disabled={isPending || !birthInput}
-              className="hud-cta min-h-11 rounded-lg px-5 text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {isPending ? "保存中…" : "开始倒计时"}
-            </button>
-          </form>
-          {error ? (
-            <p role="alert" className="mt-2 text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
-        </HudPanel>
-        {children}
-      </>
-    );
-  }
+  const setup = (
+    <HudPanel aria-labelledby="setup-title" accent="gold" className="p-5">
+      <h2 id="setup-title" className="font-serif text-xl">
+        先设置你的出生日期
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        {`设置后按出生日期的 ${LIFESPAN_REFERENCE_YEARS} 周年显示剩余天数与整周。`}
+      </p>
+      <form
+        className="mt-4 flex flex-col gap-3 sm:flex-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBirthError(null);
+          startTransition(async () => {
+            try {
+              const res = await saveBirthDate(birthInput);
+              if (!res.ok) setBirthError(res.error ?? "保存失败");
+              else router.refresh();
+            } catch {
+              reportActionError();
+            }
+          });
+        }}
+      >
+        <label className="sr-only" htmlFor="birth-date">
+          出生日期
+        </label>
+        <input
+          id="birth-date"
+          type="date"
+          required
+          value={birthInput}
+          onChange={(e) => setBirthInput(e.target.value)}
+          className="min-h-11 flex-1 rounded-lg border border-input bg-background px-3 text-sm"
+        />
+        <button
+          type="submit"
+          disabled={isPending || !birthInput}
+          className="hud-cta min-h-11 rounded-lg px-5 text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {isPending ? "保存中…" : "开始倒计时"}
+        </button>
+      </form>
+      {birthError ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {birthError}
+        </p>
+      ) : null}
+    </HudPanel>
+  );
 
   const percent = initial.percentUsed;
   const gain = ((score / 100) * 0.5).toFixed(2);
@@ -95,45 +92,55 @@ export function LifespanPanel({
   return (
     <div className="flex flex-col gap-5">
       {/* 大字数据:整页的情感锚点 */}
-      <HudPanel
-        aria-labelledby="countdown-title"
-        className="border-primary/45 p-5"
-      >
-        <h2
-          id="countdown-title"
-          className="flex items-center gap-2 text-sm text-primary"
+      {initial.configured ? (
+        <HudPanel
+          aria-labelledby="countdown-title"
+          className="border-primary/45 p-5"
         >
-          <CalendarClock className="size-4" aria-hidden="true" />
-          剩余天数
-        </h2>
-        <p className="hud-glow mt-1 font-serif text-6xl font-medium leading-none tracking-tight tabular-nums text-signal">
-          {initial.daysRemaining.toLocaleString()}
-        </p>
-        <div className="mt-5">
-          <MeterBar
-            icon={Gauge}
-            label="人生进度"
-            tone="gold"
-            value={percent}
-            max={100}
-            valueLabel={`${percent}%`}
-          />
-        </div>
-        <dl className="mt-5 grid grid-cols-2 divide-x divide-border border-t border-border pt-4">
-          <div className="px-2">
-            <dt className="text-xs text-muted-foreground">已用天数</dt>
-            <dd className="mt-1 font-serif text-2xl leading-none tabular-nums">
-              {initial.daysUsed.toLocaleString()}
-            </dd>
+          <h2
+            id="countdown-title"
+            className="flex items-center gap-2 text-sm text-primary"
+          >
+            <CalendarClock className="size-4" aria-hidden="true" />
+            剩余天数
+          </h2>
+          <p className="hud-glow mt-1 font-serif text-6xl font-medium leading-none tracking-tight tabular-nums text-signal">
+            {initial.daysRemaining.toLocaleString()}
+          </p>
+          <div className="mt-5">
+            <MeterBar
+              icon={Gauge}
+              label="人生进度"
+              tone="gold"
+              value={percent}
+              max={100}
+              valueLabel={`${percent}%`}
+            />
           </div>
-          <div className="px-2">
-            <dt className="text-xs text-muted-foreground">剩余整周</dt>
-            <dd className="mt-1 font-serif text-2xl leading-none tabular-nums text-signal">
-              {initial.weeksRemaining.toLocaleString()}
-            </dd>
-          </div>
-        </dl>
-      </HudPanel>
+          <dl className="mt-5 grid grid-cols-2 divide-x divide-border border-t border-border pt-4">
+            <div className="px-2">
+              <dt className="text-xs text-muted-foreground">已用天数</dt>
+              <dd className="mt-1 font-serif text-2xl leading-none tabular-nums">
+                {initial.daysUsed.toLocaleString()}
+              </dd>
+            </div>
+            <div className="px-2">
+              <dt className="text-xs text-muted-foreground">剩余整周</dt>
+              <dd className="mt-1 font-serif text-2xl leading-none tabular-nums text-signal">
+                {initial.weeksRemaining.toLocaleString()}
+              </dd>
+            </div>
+          </dl>
+          <Link
+            href="/settings#lifespan-preferences"
+            className="mt-4 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            管理出生日期
+          </Link>
+        </HudPanel>
+      ) : (
+        setup
+      )}
 
       {children}
 

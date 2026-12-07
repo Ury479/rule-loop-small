@@ -228,14 +228,14 @@ export default async function DashboardPage() {
             )}
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
               <Link
-                href="/"
+                href="/lifespan"
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-accent"
               >
                 {lifespan ? "查看寿命详情" : "设置出生日期"}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/#near-term"
+                href="/lifespan#near-term"
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 看近 7 天

@@ -1,6 +1,7 @@
 "use client";
 import { calendarToday, calendarTime } from "@/lib/calendar";
 import { reportActionError } from "@/components/action-feedback";
+import { useTranslator } from "@/components/page-translator";
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
@@ -54,6 +55,7 @@ export function NightRitualPanel({
   reviewSentence: string | null;
   principle: { ruleText: string; principleText: string | null } | null;
 }) {
+  const { lang } = useTranslator();
   const [isPending, startTransition] = useTransition();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState(initialNote);
@@ -121,16 +123,8 @@ export function NightRitualPanel({
               <span className="pb-1 text-sm text-muted-foreground">天剩余</span>
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <StatusPill
-                tone={summary.todayScore !== null ? "green" : "red"}
-                dot
-              >
-                {summary.todayScore !== null
-                  ? `今日 +${((summary.todayScore / 100) * 0.5).toFixed(2)} 天`
-                  : "今天还没有打分"}
-              </StatusPill>
               <Link
-                href="/"
+                href="/lifespan"
                 className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
               >
                 查看寿命
@@ -142,13 +136,26 @@ export function NightRitualPanel({
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             尚未设置出生日期,
             <Link
-              href="/"
+              href="/lifespan"
               className="underline underline-offset-4 transition-colors hover:text-primary"
             >
               去开启寿命倒计时
             </Link>
           </p>
         )}
+        <div className="mt-3">
+          <StatusPill tone={summary.todayScore !== null ? "green" : "red"} dot>
+            {summary.todayScore === null ? (
+              "今天还没有打分"
+            ) : (
+              <span data-no-translate>
+                {lang === "en"
+                  ? `Today's quality score ${summary.todayScore}/100`
+                  : `今日质量分 ${summary.todayScore}/100`}
+              </span>
+            )}
+          </StatusPill>
+        </div>
         {reviewSentence ? (
           <blockquote className="mt-4 flex gap-2 rounded-lg border border-border bg-background/40 p-3 font-serif text-base leading-relaxed text-pretty">
             <Quote

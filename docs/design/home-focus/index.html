@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RuleLoop · 首页与专注</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside>
+      <button class="brand" data-nav="home">
+        <span class="logo">R</span> RuleLoop<span class="brand-dot">.</span>
+      </button>
+      <nav id="nav"></nav>
+      <div class="aside-foot">
+        <small>本地演示 · 合成数据</small>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <span id="crumb">个人工作台 / 首页</span>
+        <div class="od-cluster">
+          <span class="today">2026年11月19日 · 星期四</span
+          ><button id="theme" aria-label="切换明暗主题">◐</button
+          ><span class="avatar">林</span>
+        </div>
+      </header>
+      <main id="app"></main>
+    </div>
+    <div id="active"></div>
+    <dialog id="modal"><div id="modal-body"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

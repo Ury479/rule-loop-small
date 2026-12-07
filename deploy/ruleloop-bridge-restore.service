@@ -1,0 +1,13 @@
+[Unit]
+Description=Restore RuleLoop Docker bridge gateways after cloud-init
+Wants=docker.service
+After=docker.service cloud-final.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ruleloop-restore-docker-bridges
+TimeoutStartSec=30
+
+[Install]
+# cloud-final is After=multi-user.target, so do not attach this to multi-user.
+WantedBy=cloud-init.target

@@ -1,0 +1,47 @@
+{
+  "verifiedAt": "2026-11-24T03:47:30.644Z",
+  "baseURL": "http://localhost:3100",
+  "startMode": "standalone",
+  "results": [
+    {
+      "route": "/",
+      "status": 200,
+      "bytes": 31606,
+      "hasDDL": true,
+      "hasReview": false,
+      "hasWeeks": false
+    },
+    {
+      "route": "/tasks?view=deadlines",
+      "status": 200,
+      "bytes": 20534,
+      "hasDDL": true,
+      "hasReview": false,
+      "hasWeeks": false
+    },
+    {
+      "route": "/pomodoro",
+      "status": 200,
+      "bytes": 20767,
+      "hasDDL": true,
+      "hasReview": true,
+      "hasWeeks": false
+    },
+    {
+      "route": "/life-weeks",
+      "status": 200,
+      "bytes": 702569,
+      "hasDDL": false,
+      "hasReview": false,
+      "hasWeeks": true
+    },
+    {
+      "route": "/api/pomodoro/samples",
+      "status": 200,
+      "bytes": 461,
+      "hasDDL": true,
+      "hasReview": true,
+      "hasWeeks": false
+    }
+  ]
+}

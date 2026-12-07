@@ -1,10 +1,12 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { PaletteProvider } from "@/components/appearance-settings";
 import { AppShell } from "@/components/app-shell";
+import { FocusProvider } from "@/components/focus-provider";
+import { AmbientProvider } from "@/components/focus-audio";
 import { TranslatorProvider } from "@/components/page-translator";
-import { getNavOrder } from "@/app/actions/preferences";
 import {
   RULELOOP_PALETTE_COOKIE,
   RULELOOP_PALETTES,
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
   title: { default: "RuleLoop", template: "%s · RuleLoop" },
   description: "把事件、复盘、规则与证据连成可持续改进的闭环。",
   generator: "v0.app",
+  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
 };
 
 async function getPalette() {
@@ -42,7 +45,10 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [navOrder, palette] = await Promise.all([getNavOrder(), getPalette()]);
+  const [palette, session] = await Promise.all([
+    getPalette(),
+    auth.api.getSession({ headers: await headers() }),
+  ]);
   return (
     <html
       lang="zh-CN"
@@ -56,7 +62,11 @@ export default async function RootLayout({
       >
         <TranslatorProvider>
           <PaletteProvider initialPalette={palette}>
-            <AppShell navOrder={navOrder}>{children}</AppShell>
+            <FocusProvider key={session?.user.id ?? "anonymous"}>
+              <AmbientProvider>
+                <AppShell>{children}</AppShell>
+              </AmbientProvider>
+            </FocusProvider>
           </PaletteProvider>
         </TranslatorProvider>
         {process.env.ENABLE_ANALYTICS === "true" ? <Analytics /> : null}
